@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Physics Virtual Lab for Specific Heat Capacity - Designed for S3 Students">
+    <title>物理虛擬實驗室：水的比熱容量</title>
+    
+    <!-- Tailwind CSS for modern UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        .water-container {
+            background: linear-gradient(to bottom, #e0f2fe 0%, #0ea5e9 100%);
+            transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Boiling bubbles animation */
+        .bubble {
+            position: absolute;
+            bottom: -20px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: rise 2s infinite ease-in;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-200px) scale(0.5); opacity: 0; }
+        }
+
+        /* Mercury transition */
+        #tempMercury {
+            transition: height 0.1s linear;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 p-4 md:p-8 min-h-screen">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+        
+        <!-- Header Section -->
+        <header class="bg-gradient-to-r from-blue-700 to-indigo-800 p-8 text-white">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-center md:text-left">
+                    <h1 class="text-3xl font-black tracking-tight">物理虛擬實驗室</h1>
+                    <p class="text-blue-100 opacity-90 font-medium">探究熱能與溫度變化：水的比熱容量</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md px-4 py-2 rounded-full text-xs border border-white/20">
+                    MOI: Cantonese | Support: 简体中文
+                </div>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-0">
+            
+            <!-- Left Panel: Controls (4 cols) -->
+            <section class="lg:col-span-4 p-8 bg-slate-50 border-r border-slate-100">
+                <h2 class="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    實驗設置
+                </h2>
+                
+                <div class="space-y-8">
+                    <!-- Mass Slider -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <label class="block text-sm font-bold text-slate-600 mb-3">
+                            水的質量 Mass ($m$): <span id="massValue" class="text-blue-600 text-lg ml-1">0.50</span> kg
+                        </label>
+                        <input type="range" id="massInput" min="0.1" max="2.0" step="0.05" value="0.5" 
+                               class="w-full h-2 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-2 font-bold uppercase tracking-wider">
+                            <span>0.1kg</span>
+                            <span>2.0kg</span>
+                        </div>
+                    </div>
+
+                    <!-- Time Slider -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                        <label class="block text-sm font-bold text-slate-600 mb-3">
+                            加熱時間 Time ($t$): <span id="timeValue" class="text-red-600 text-lg ml-1">30</span> s
+                        </label>
+                        <input type="range" id="timeInput" min="10" max="600" step="10" value="30" 
+                               class="w-full h-2 bg-red-100 rounded-lg appearance-none cursor-pointer accent-red-600">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-2 font-bold uppercase tracking-wider">
+                            <span>10s</span>
+                            <span>600s</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="pt-4">
+                        <div class="flex items-center gap-2 mb-4 p-3 bg-blue-50 rounded-xl text-blue-800 text-xs font-medium">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1a1 1 0 112 0v1a1 1 0 11-2 0zM13.464 15.657l.707-.707a1 1 0 011.414 1.414l-.707.707a1 1 0 01-1.414-1.414zM14.95 6.464l.707.707a1 1 0 11-1.414 1.414l-.707-.707a1 1 0 011.414-1.414z"></path></svg>
+                            加熱器功率: 1000W (固定)
+                        </div>
+                        <button id="startBtn" class="w-full bg-red-600 hover:bg-red-700 text-white font-black py-4 px-6 rounded-2xl shadow-lg shadow-red-200 transition-all active:scale-95 flex items-center justify-center gap-3">
+                            <span class="text-xl">🔥</span> 開始加熱
+                        </button>
+                        <button id="resetBtn" class="w-full mt-4 text-slate-400 hover:text-slate-600 font-bold text-sm underline decoration-dotted">重置所有實驗</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Visualizer (8 cols) -->
+            <section class="lg:col-span-8 p-8 flex flex-col items-center justify-center bg-white">
+                
+                <div class="relative flex items-end gap-12 mb-12">
+                    <!-- Beaker -->
+                    <div class="relative w-56 h-72 border-x-4 border-b-4 border-slate-300 rounded-b-3xl bg-slate-50/50 flex items-end overflow-hidden shadow-inner">
+                        <div id="waterLevel" class="water-container w-full" style="height: 25%;">
+                            <div id="bubbleContainer" class="absolute inset-0"></div>
+                        </div>
+                        <!-- Measurement lines -->
+                        <div class="absolute left-0 h-full w-4 flex flex-col justify-between py-4 text-[10px] text-slate-400 font-bold">
+                            <span>2.0L</span><span>1.5L</span><span>1.0L</span><span>0.5L</span>
+                        </div>
+                    </div>
+
+                    <!-- Thermometer -->
+                    <div class="relative w-8 h-72 bg-slate-200 rounded-full border-2 border-slate-300 p-1">
+                        <div id="tempMercury" class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-red-600 to-orange-400 rounded-full" style="height: 25%;"></div>
+                        <div class="absolute -right-12 top-0 h-full flex flex-col justify-between text-[10px] font-bold text-slate-500 py-2">
+                            <span>100°C</span><span>75°C</span><span>50°C</span><span>25°C</span><span>0°C</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Digital Stats -->
+                <div class="grid grid-cols-2 gap-6 w-full max-w-lg">
+                    <div class="bg-slate-900 p-6 rounded-3xl text-center shadow-xl">
+                        <p class="text-blue-400 text-xs font-black uppercase tracking-widest mb-1">Temperature</p>
+                        <p class="text-4xl font-mono font-bold text-white"><span id="displayTemp">25.0</span><span class="text-blue-400 text-xl">°C</span></p>
+                    </div>
+                    <div class="bg-slate-900 p-6 rounded-3xl text-center shadow-xl">
+                        <p class="text-orange-400 text-xs font-black uppercase tracking-widest mb-1">Energy Input</p>
+                        <p class="text-4xl font-mono font-bold text-white"><span id="displayEnergy">0</span><span class="text-orange-400 text-xl">J</span></p>
+                    </div>
+                </div>
+
+                <!-- Progress -->
+                <div id="progressContainer" class="w-full max-w-lg mt-8 bg-slate-100 rounded-full h-4 overflow-hidden border border-slate-200 hidden">
+                    <div id="progressBar" class="bg-gradient-to-r from-red-500 to-orange-500 h-full transition-all duration-100" style="width: 0%"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Data Section -->
+        <footer class="border-t border-slate-100">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-slate-800">實驗紀錄表 (Experimental Results)</h3>
+                    <div class="text-[10px] font-bold bg-slate-100 px-3 py-1 rounded-full text-slate-500">
+                        Formula applied: Q = mcΔT
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="min-w-full text-sm">
+                        <thead class="bg-slate-50 text-slate-500 font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="px-6 py-4 text-left">質量 $m$ (kg)</th>
+                                <th class="px-6 py-4 text-left">時間 $t$ (s)</th>
+                                <th class="px-6 py-4 text-left">能量 $Q$ (J)</th>
+                                <th class="px-6 py-4 text-left">初溫 $T_1$</th>
+                                <th class="px-6 py-4 text-left">末溫 $T_2$</th>
+                                <th class="px-6 py-4 text-left text-blue-600">溫度變化 $\Delta T$</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataLog" class="divide-y divide-slate-100">
+                            <!-- Results go here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- NOS Section -->
+            <div class="bg-indigo-50 p-8">
+                <div class="max-w-3xl">
+                    <h4 class="text-indigo-900 font-black mb-2 flex items-center gap-2 italic">
+                        🔬 Nature of Science (NOS) 反思：
+                    </h4>
+                    <p class="text-indigo-800/80 leading-relaxed text-sm">
+                        大家觀察到，無論你點樣改質量或者時間，只要將 <b>能量 (Q)</b> 除以 <b>(質量 × 溫度變化)</b>，個答案永遠都係接近 <b>4200</b>。
+                        <br><br>
+                        你認為呢個「4200」係咪大自然入面本來就存在嘅一個「實體」？定係人類為咗方便計算同理解世界，而發明出嚟嘅一個<b>科學模型 (Scientific Model)</b>？
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * Global Constants
+         */
+        const POWER = 1000;       // Heater power in Watts
+        const C_WATER = 4200;     // Specific Heat Capacity of water (J/kg°C)
+        const INITIAL_TEMP = 25.0; 
+        
+        let isHeating = false;
+
+        /**
+         * DOM Elements
+         */
+        const massInput = document.getElementById('massInput');
+        const timeInput = document.getElementById('timeInput');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const bubbleContainer = document.getElementById('bubbleContainer');
+
+        /**
+         * UI Updates
+         */
+        massInput.oninput = () => {
+            const val = parseFloat(massInput.value).toFixed(2);
+            document.getElementById('massValue').innerText = val;
+            // Visual water level: 0.1kg -> 10%, 2kg -> 95%
+            const height = ((val - 0.1) / 1.9) * 85 + 10;
+            document.getElementById('waterLevel').style.height = height + '%';
+        };
+
+        timeInput.oninput = () => {
+            document.getElementById('timeValue').innerText = timeInput.value;
+        };
+
+        /**
+         * Simulation Logic
+         */
+        function createBubble() {
+            if (!isHeating) return;
+            const b = document.createElement('div');
+            b.className = 'bubble';
+            const size = Math.random() * 10 + 5;
+            b.style.width = size + 'px';
+            b.style.height = size + 'px';
+            b.style.left = Math.random() * 100 + '%';
+            b.style.animationDuration = (Math.random() * 1 + 0.5) + 's';
+            bubbleContainer.appendChild(b);
+            setTimeout(() => b.remove(), 2000);
+        }
+
+        startBtn.onclick = async () => {
+            if (isHeating) return;
+            
+            const m = parseFloat(massInput.value);
+            const t = parseInt(timeInput.value);
+            const Q = POWER * t;
+            const deltaT = Q / (m * C_WATER);
+            const finalTemp = Math.min(100, INITIAL_TEMP + deltaT);
+
+            // UI state: Start
+            isHeating = true;
+            startBtn.disabled = true;
+            startBtn.innerHTML = "<span>⏳</span> 加熱中...";
+            document.getElementById('progressContainer').classList.remove('hidden');
+
+            // Animation Loop
+            let elapsed = 0;
+            const frameRate = 50; // ms
+            const totalSteps = t * (1000 / frameRate);
+            const bubbleInterval = setInterval(createBubble, 100);
+
+            const timer = setInterval(() => {
+                elapsed += frameRate / 1000;
+                const progress = (elapsed / t) * 100;
+                
+                // Update Digital Readouts
+                const currentT = INITIAL_TEMP + (deltaT * (elapsed / t));
+                document.getElementById('displayTemp').innerText = Math.min(100, currentT).toFixed(1);
+                document.getElementById('displayEnergy').innerText = Math.floor(POWER * elapsed);
+                
+                // Update Visuals
+                document.getElementById('progressBar').style.width = progress + '%';
+                document.getElementById('tempMercury').style.height = Math.min(100, currentT) + '%';
+
+                if (elapsed >= t) {
+                    clearInterval(timer);
+                    clearInterval(bubbleInterval);
+                    finishSimulation(m, t, Q, finalTemp);
+                }
+            }, frameRate);
+        };
+
+        function finishSimulation(m, t, Q, finalT) {
+            isHeating = false;
+            startBtn.disabled = false;
+            startBtn.innerHTML = "<span>🔥</span> 開始加熱";
+            addLog(m, t, Q, INITIAL_TEMP, finalT);
+        }
+
+        function addLog(m, t, Q, initT, finalT) {
+            const dT = (finalT - initT).toFixed(1);
+            const row = `
+                <tr class="hover:bg-slate-50 transition-colors animate-in fade-in slide-in-from-top-1">
+                    <td class="px-6 py-4 font-medium text-slate-700">${m.toFixed(2)}</td>
+                    <td class="px-6 py-4 text-slate-600">${t}</td>
+                    <td class="px-6 py-4 text-slate-600">${Q.toLocaleString()}</td>
+                    <td class="px-6 py-4 text-slate-400">${initT.toFixed(1)}°C</td>
+                    <td class="px-6 py-4 font-bold text-red-600">${finalT.toFixed(1)}°C</td>
+                    <td class="px-6 py-4 font-black text-blue-700 bg-blue-50/50">+${dT}°C</td>
+                </tr>
+            `;
+            document.getElementById('dataLog').insertAdjacentHTML('afterbegin', row);
+        }
+
+        resetBtn.onclick = () => {
+            if (confirm("確定要重置所有實驗數據嗎？")) {
+                location.reload();
+            }
+        };
+    </script>
+</body>
+</html>
